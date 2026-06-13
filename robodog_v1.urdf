@@ -1,0 +1,572 @@
+<?xml version="1.0"?>
+<robot name="my_robot">
+
+<link name="base_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <!-- roll, pitch, yaw -->
+    <geometry>
+      <mesh filename="meshes/body_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+  <inertial>
+  <origin xyz="0.055998 0.099527 -0.007509" rpy="0 0 0"/>
+  <mass value="0.352000"/>
+  <inertia
+    ixx="0.00116503"
+    ixy="-0.00000000"
+    ixz="0.00000000"
+    iyy="0.00050204"
+    iyz="-0.00000405"
+    izz="0.00130689"/>
+</inertial>
+</link>
+
+
+<link name="battery_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 -1.5708"/>
+    <geometry>
+      <mesh filename="meshes/battery.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+  <inertial>
+  <origin xyz="0.055000 0.035000 0.018000" rpy="0 0 0"/>
+  <mass value="0.392000"/>
+  <inertia
+    ixx="0.00019660"
+    ixy="-0.00000000"
+    ixz="0.00000000"
+    iyy="0.00042810"
+    iyz="-0.00000000"
+    izz="0.00054266"/>
+</inertial>
+</link>
+
+<!-- ELECTRICAL COMPONENT JOINTS-->
+<joint name ="battery_joint" type = "fixed">
+  <parent link = "base_link"/>
+  <child link = "battery_link"/>
+
+  <origin xyz="0.016 0.15 -0.04" rpy = "0 0 0"/>
+</joint>
+
+
+<!-- LEG1 LINKS -->
+<link name="topleg1_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="3.14159 3.14159 1.57"/>
+    <geometry>
+      <mesh filename="meshes/topleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+  <inertial>
+  <origin xyz="0.015000 -0.020095 0.055018" rpy="0 0 0"/>
+  <mass value="0.029000"/>
+  <inertia
+    ixx="0.00002708"
+    ixy="0.00000000"
+    ixz="0.00000000"
+    iyy="0.00002593"
+    iyz="0.00000006"
+    izz="0.00000529"/>
+</inertial>
+
+</link>
+
+<link name="bottomleg1_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="meshes/bottomleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+  <inertial>
+  <origin xyz="0.023600 0.014990 -0.053060" rpy="0 0 0"/>
+  <mass value="0.094000"/>
+  <inertia
+    ixx="0.00006863"
+    ixy="-0.00000000"
+    ixz="-0.00000000"
+    iyy="0.00007986"
+    iyz="0.00000003"
+    izz="0.00002368"/>
+</inertial>
+</link>
+
+<link name="servo1_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="3.1415 3.1415 1.57079"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+    
+
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link>
+
+<link name="servo5_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 -1.57 3.14159"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+    
+
+
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link>
+
+<!-- LEG1 JOINTS-->
+<joint name ="servo_joint_1" type = "fixed">
+  <parent link = "base_link"/>
+  <child link = "servo1_link"/>
+
+  <origin xyz="0.107 0.01 0.022" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_1" type="revolute">
+  <parent link="servo1_link"/>
+  <child link="topleg1_link"/>
+
+  <origin xyz="0.01 0.027 0" rpy="0 0 1.57079"/>
+
+  <axis xyz="0 1 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+
+<joint name ="servo_joint_5" type = "fixed">
+  <parent link = "topleg1_link"/>
+  <child link = "servo5_link"/>
+
+  <origin xyz="0 -0.024 -0.055" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_5" type="revolute">
+  <parent link="servo5_link"/>
+  <child link="bottomleg1_link"/>
+
+  <origin xyz="0 0.032 -0.025" rpy="0 0 1.57079"/>
+
+  <axis xyz="1 0 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+<!-- LEG1 END -->
+
+<!-- LEG2 LINKS -->
+<link name="topleg2_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="3.14159 3.14159 1.57"/>
+    <geometry>
+      <mesh filename="meshes/topleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+
+  <inertial>
+  <origin xyz="0.015000 -0.020095 0.055018" rpy="0 0 0"/>
+  <mass value="0.029000"/>
+  <inertia
+    ixx="0.00002708"
+    ixy="0.00000000"
+    ixz="0.00000000"
+    iyy="0.00002593"
+    iyz="0.00000006"
+    izz="0.00000529"/>
+</inertial>
+
+</link>
+
+<link name="bottomleg2_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="meshes/bottomleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+    
+
+  <inertial>
+  <origin xyz="0.023600 0.014990 -0.053060" rpy="0 0 0"/>
+  <mass value="0.094000"/>
+  <inertia
+    ixx="0.00006863"
+    ixy="-0.00000000"
+    ixz="-0.00000000"
+    iyy="0.00007986"
+    iyz="0.00000003"
+    izz="0.00002368"/>
+</inertial>
+</link> 
+
+<link name="servo2_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 3.1415 1.57079"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+    
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link>
+
+<link name="servo6_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 -1.57 3.14159"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+  
+
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link>
+
+<!-- LEG2 JOINTS -->
+<joint name ="servo_joint_2" type = "fixed">
+  <parent link = "base_link"/>
+  <child link = "servo2_link"/>
+
+  <origin xyz="0.0035 0.01 0.022" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_2" type="revolute">
+  <parent link="servo2_link"/>
+  <child link="topleg2_link"/>
+
+  <origin xyz="-0.01 0.027 0" rpy="0 0 -1.57079"/>
+  <axis xyz="0 1 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+
+<joint name ="servo_joint_6" type = "fixed">
+  <parent link = "topleg2_link"/>
+  <child link = "servo6_link"/>
+
+  <origin xyz="0 -0.024 -0.055" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_6" type="revolute">
+  <parent link="servo6_link"/>
+  <child link="bottomleg2_link"/>
+
+  <origin xyz="0 0.032 -0.025" rpy="0 0 1.57079"/>
+
+  <axis xyz="1 0 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+<!-- LEG2 END -->
+
+<!-- LEG3 LINKS -->
+<link name="topleg3_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="3.14159 3.14159 1.57"/>
+    <geometry>
+      <mesh filename="meshes/topleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+
+  <inertial>
+  <origin xyz="0.015000 -0.020095 0.055018" rpy="0 0 0"/>
+  <mass value="0.029000"/>
+  <inertia
+    ixx="0.00002708"
+    ixy="0.00000000"
+    ixz="0.00000000"
+    iyy="0.00002593"
+    iyz="0.00000006"
+    izz="0.00000529"/>
+</inertial>
+</link>
+
+<link name="bottomleg3_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="meshes/bottomleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+
+  <inertial>
+  <origin xyz="0.023600 0.014990 -0.053060" rpy="0 0 0"/>
+  <mass value="0.094000"/>
+  <inertia
+    ixx="0.00006863"
+    ixy="-0.00000000"
+    ixz="-0.00000000"
+    iyy="0.00007986"
+    iyz="0.00000003"
+    izz="0.00002368"/>
+</inertial>
+</link>
+
+<link name="servo3_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="3.1415 3.14159 -1.57079"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link>
+<link name="servo7_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 -1.57 3.14159"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+    
+
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link>
+<!-- LEG3 JOINTS -->
+<joint name ="servo_joint_3" type = "fixed">
+  <parent link = "base_link"/>
+  <child link = "servo3_link"/>
+
+  <origin xyz="0.0035 0.19 0.022" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_3" type="revolute">
+  <parent link="servo3_link"/>
+  <child link="topleg3_link"/>
+
+  <origin xyz="-0.01 -0.025 0" rpy="0 0 -1.57079"/>
+  <axis xyz="0 1 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+ 
+<joint name ="servo_joint_7" type = "fixed">
+  <parent link = "topleg3_link"/>
+  <child link = "servo7_link"/>
+
+  <origin xyz="0 -0.024 -0.055" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_7" type="revolute">
+  <parent link="servo7_link"/>
+  <child link="bottomleg3_link"/>
+
+  <origin xyz="0 0.032 -0.025" rpy="0 0 1.57079"/>
+
+  <axis xyz="1 0 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+<!-- LEG3 END -->
+
+<!-- LEG4 LINKS -->
+
+<link name="topleg4_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="3.14159 3.14159 1.57"/>
+    <geometry>
+      <mesh filename="meshes/topleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+
+  <inertial>
+  <origin xyz="0.015000 -0.020095 0.055018" rpy="0 0 0"/>
+  <mass value="0.029000"/>
+  <inertia
+    ixx="0.00002708"
+    ixy="0.00000000"
+    ixz="0.00000000"
+    iyy="0.00002593"
+    iyz="0.00000006"
+    izz="0.00000529"/>
+</inertial>
+</link>
+
+<link name="bottomleg4_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="meshes/bottomleg_1.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+    
+
+  <inertial>
+  <origin xyz="0.023600 0.014990 -0.053060" rpy="0 0 0"/>
+  <mass value="0.094000"/>
+  <inertia
+    ixx="0.00006863"
+    ixy="-0.00000000"
+    ixz="-0.00000000"
+    iyy="0.00007986"
+    iyz="0.00000003"
+    izz="0.00002368"/>
+</inertial>
+</link> 
+
+<link name="servo4_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="3.1415 0 1.57079"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+    
+
+
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link>
+
+ <link name="servo8_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 -1.57 3.14159"/>
+    <!-- pi/2 = 1.57079 -->
+    <geometry>
+      <mesh filename="meshes/ST3215.obj" scale="1 1 1"/>
+    </geometry>
+  </visual>
+
+
+  <inertial>
+  <origin xyz="-0.013141 -0.009435 0.000000" rpy="0 0 0"/>
+  <mass value="0.061000"/>
+  <inertia
+    ixx="0.00000940"
+    ixy="0.00000015"
+    ixz="0.00000000"
+    iyy="0.00001285"
+    iyz="0.00000000"
+    izz="0.00001641"/>
+</inertial>
+</link> 
+
+<!-- LEG4 JOINTS -->
+
+<joint name ="servo_joint_4" type = "fixed">
+  <parent link = "base_link"/>
+  <child link = "servo4_link"/>
+
+  <origin xyz="0.108 0.19 0.022" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_4" type="revolute">
+  <parent link="servo4_link"/>
+  <child link="topleg4_link"/>
+
+  <origin xyz="0.01 -0.025 0" rpy="0 0 1.57079"/>
+  <axis xyz="0 1 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+ 
+<joint name ="servo_joint_8" type = "fixed">
+  <parent link = "topleg4_link"/>
+  <child link = "servo8_link"/>
+
+  <origin xyz="0 -0.024 -0.055" rpy = "0 0 0"/>
+</joint>
+
+<joint name="hip_joint_8" type="revolute">
+  <parent link="servo8_link"/>
+  <child link="bottomleg4_link"/>
+
+  <origin xyz="0 0.032 -0.025" rpy="0 0 1.57079"/>
+
+  <axis xyz="1 0 0"/>
+
+  <limit lower="-1" upper="1" effort="20" velocity="5"/>
+</joint>
+
+
+
+
+</robot>

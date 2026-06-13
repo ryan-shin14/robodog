@@ -1,0 +1,3 @@
+python -m mujoco.viewer
+conda activate py312
+conda deactivate

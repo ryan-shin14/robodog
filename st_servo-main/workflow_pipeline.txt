@@ -1,0 +1,19 @@
+TODO:
+1. Connect all wires to servo controller/driver (requires soldering)
+2. Map all servos (4 hips, 4 knees) to corresponding servoID and record
+2a. SERVO_MAP = {
+    1: "front_left_hip",
+    2: "front_left_knee",
+    ...
+}
+3. Mark zero (default) position for all motors in zero_servos (0 min --> 4096 max using set.position())
+4. In modeling/simulation, properly match coordinate frames for hips, knees, base_link, and world via known offset
+4a. Identify desired foot position, shank angle, and thigh angle relative to hip servo and base_link via coordinate frames
+5. Use simulation to return data stored in variables (constantly being updated via policy OR hard-coded trajectory) to set servo position
+5a. Convert position to angles?
+6. Create policy in control loop to rotate the servos
+7. ALWAYS CALIBRATE SERVO ZERO POSITIONS + link lengths + angle limits
+
+BASICS: Move one servo, Move one leg, Test IK statically, move multiple legs/servos
+
+

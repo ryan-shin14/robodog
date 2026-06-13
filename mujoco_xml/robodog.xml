@@ -1,0 +1,427 @@
+<mujoco model="meshbody_test">
+<compiler meshdir="../meshes" autolimits="true"/>
+
+    <option timestep="0.003" gravity="0 0 -9.81"/>
+    <!-- timestep is like framerate, a smaller timestep improves smoothness via higher frequenecy of refresh -->
+
+    <asset>
+        <texture name="grid" type="2d" builtin="checker" rgb1=".1 .2 .3" rgb2=".2 .3 .4" width="300" height="300"/>
+        <!-- Create a material using the texture, with repetition for the grid effect -->
+        <material name="grid_mat" texture="grid" texrepeat="10 10" shininess="0.1"/>
+        <mesh name="body_mesh" file="torso_body_NEW.stl" scale="1.8 1.8 1.8"/>
+        <!--
+        <inertial>
+        <origin xyz="0.055903 0.099617 -0.000797" rpy="0 0 0"/>
+        <mass value="0.090000"/>
+        <inertia
+            ixx="0.00032396"
+            ixy="0.00000000"
+            ixz="0.00000007"
+            iyy="0.00015858"
+            iyz="-0.00000105"
+            izz="0.00037095"/>
+        </inertial> -->
+        <mesh name="topleg_mesh" file="compositetopleg_1.stl" scale="1.8 1.8 1.8"/>
+        <!-- <inertial>
+            <origin xyz="0.014821 -0.032030 -0.032032" rpy="0 0 0"/>
+            <mass value="0.090000"/>
+            <inertia
+                ixx="0.00008084"
+                ixy="-0.00000033"
+                ixz="-0.00000033"
+                iyy="0.00005066"
+                iyz="-0.00003402"
+                izz="0.00005071"/>
+        </inertial> -->
+        <mesh name="bottomleg_mesh" file="bottomleg_1.obj" scale="1.8 1.8 1.8"/>
+        <!--<inertial>
+            <origin xyz="0.023600 0.014990 -0.053060" rpy="0 0 0"/>
+            <mass value="0.094000"/>
+            <inertia
+                ixx="0.00006863"
+                ixy="-0.00000000"
+                ixz="-0.00000000"
+                iyy="0.00007986"
+                iyz="0.00000003"
+                izz="0.00002368"/>
+            </inertial> -->
+    </asset>
+
+    <worldbody>
+
+        <light active = "true" pos="0 0 3" intensity = "5.0" dir = "0 0 -1"/>
+        <geom name="floor" type="plane" size="0 0 0.05" material="grid_mat"/>
+
+<!-- BASE LINK -->
+        <body pos="0 0 3">
+        <joint name = "base" type="free"/>
+        <!-- intertial pos is COM -->
+            <inertial pos="-0.000084 -0.000418 -0.013576"
+              mass="1.336"
+              diaginertia="0.00352259 0.00177016 0.00413802"/>
+              <!-- intertial values for Ixx, Iyy, and Izz -->
+
+            <!-- Visual only -->
+            <geom type="mesh"
+                mesh="body_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba="1 0 0 1"
+                pos = "-0.1 -0.18 -0.015"/>
+
+            <!-- Collision -->
+            <geom type="box"
+                size="0.112 0.2 0.085"
+                rgba="0 1 0 0"
+                pos = "0 0 -0.035"/>
+
+                <site name="imu_site"
+                pos="0 0 0"
+                size="0.01"/>
+
+            <!-- insert child bodies here -->
+
+
+    <!-- TOPLEG1 -->
+        <body pos="0.1134 -0.117 0.027" euler = "8 0 0">
+        <joint name = "hip1" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+            <!-- armature is inertia from motor rotor + gearbox, damping is how fast torque changes to control oscillations -->
+
+            <inertial pos="0.014821 -0.032030 -0.032032"
+              mass="0.029"
+              diaginertia="0.00008084 0.00005066 0.00005071"/>
+
+            <geom type="mesh"
+                mesh="topleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 0 1 1"/>
+
+<!-- 0.107 x 0.032 x 0.03 -->
+            <geom type="capsule"
+                size="0.036 0.07"
+                rgba="1 0 0 1"
+                pos = "0.027 -0.06 -0.055"
+                euler = "-45 0 0"/>
+
+    <!-- BOTTOMLEG1 -->
+    <body pos="0.072 -0.103 -0.103" euler = "5 0 0">
+        <joint name = "knee1" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+
+            <inertial pos="0.023600 0.014990 -0.053060"
+              mass="0.094"
+              diaginertia="0.00006863 0.00007986 0.00002368"/>
+
+            <geom type="mesh"
+                mesh="bottomleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 1 0 1"/>
+
+<!-- 0.072 x 0.047 x 0.03 -->
+            <geom type="capsule"
+                size="0.047 0.05"
+                rgba="1 0 0 1"
+                pos = "-0.043 0 -0.075"/>
+
+                <site name="foot1"
+            pos="-0.04 0 -0.155"
+                size="0.01"
+                rgba="1 1 0 1"/>
+
+
+        </body>
+        </body>
+
+        <!-- TOPLEG2 -->
+        <body pos="-0.113 -0.117 0.027" euler="-82 0 180">
+        <joint name = "hip2" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+
+            <inertial pos="0.014821 -0.032030 -0.032032"
+              mass="0.029"
+              diaginertia="0.00008084 0.00005066 0.00005071"/>
+
+            <geom type="mesh"
+                mesh="topleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 0 1 1"/>
+
+            <geom type="capsule"
+                size="0.036 0.07"
+                rgba="1 0 0 1"
+                pos = "0.027 -0.06 -0.055"
+                euler = "-45 0 0"/>
+
+    <!-- BOTTOMLEG2 -->
+    <body pos="0.072 -0.103 -0.103" euler="-85 0 0">
+        <joint name = "knee2" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+
+            <inertial pos="0.023600 0.014990 -0.053060"
+              mass="0.094"
+              diaginertia="0.00006863 0.00007986 0.00002368"/>
+
+            <geom type="mesh"
+                mesh="bottomleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 1 0 1"/>
+
+<!-- 0.072 x 0.047 x 0.03 -->
+            <geom type="capsule"
+                size="0.047 0.05"
+                rgba="1 0 0 1"
+                pos = "-0.043 0 -0.075"/>
+
+                <site name="foot2"
+            pos="-0.04 0 -0.155"
+                size="0.01"
+                rgba="1 1 0 1"/>
+
+
+        </body>
+        </body>
+
+        <!-- TOPLEG3 -->
+        <body pos="0.113 0.117 0.027" euler = "8 0 0">
+        <joint name = "hip3" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+
+            <inertial pos="0.014821 -0.032030 -0.032032"
+              mass="0.029"
+              diaginertia="0.00008084 0.00005066 0.00005071"/>
+
+            <geom type="mesh"
+                mesh="topleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 0 1 1"/>
+
+            <geom type="capsule"
+                size="0.036 0.07"
+                rgba="1 0 0 1"
+                pos = "0.027 -0.06 -0.055"
+                euler = "-45 0 0"/>
+
+    <!-- BOTTOMLEG3 -->
+    <body pos="0.072 -0.103 -0.103" euler = "5 0 0">
+        <joint name = "knee3" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+
+            <inertial pos="0.023600 0.014990 -0.053060"
+              mass="0.094"
+              diaginertia="0.00006863 0.00007986 0.00002368"/>
+
+            <geom type="mesh"
+                mesh="bottomleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 1 0 1"/>
+
+<!-- 0.072 x 0.047 x 0.03 -->
+            <geom type="capsule"
+                size="0.047 0.05"
+                rgba="1 0 0 1"
+                pos = "-0.043 0 -0.075"/>
+
+                <site name="foot3"
+                pos="-0.04 0 -0.155"
+                size="0.01"
+                rgba="1 1 0 1"/>
+
+
+        </body>
+        </body>
+
+        <!-- TOPLEG4 -->
+        <body pos="-0.113 0.117 0.027" euler="-82 0 180">
+        <joint name = "hip4" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+
+            <inertial pos="0.014821 -0.032030 -0.032032"
+              mass="0.029"
+              diaginertia="0.00008084 0.00005066 0.00005071"/>
+
+            <geom type="mesh"
+                mesh="topleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 0 1 1"/>
+
+            <geom type="capsule"
+                size="0.036 0.07"
+                rgba="1 0 0 1"
+                pos = "0.027 -0.06 -0.055"
+                euler = "-45 0 0"/>
+
+   <!-- BOTTOMLEG4 --> 
+    <body pos="0.072 -0.103 -0.103" euler="-85 0 0">
+        <joint name = "knee4" type="hinge"
+            axis="1 0 0"
+            limited="true"
+            range="-45 45"
+            damping="0.5" 
+            armature="0.02"
+            frictionloss="0.1"/>
+
+            <inertial pos="0.023600 0.014990 -0.053060"
+              mass="0.094"
+              diaginertia="0.00006863 0.00007986 0.00002368"/>
+
+            <geom type="mesh"
+                mesh="bottomleg_mesh"
+                contype="0"
+                conaffinity="0"
+                density="0"
+                rgba = "0 1 0 1"/>
+
+<!-- 0.072 x 0.047 x 0.03 -->
+            <geom type="capsule"
+                size="0.047 0.05"
+                rgba="1 0 0 1"
+                pos = "-0.043 0 -0.075"/>
+
+        <site name="foot4"
+        pos="-0.04 0 -0.155"
+                size="0.01"
+                rgba="1 1 0 1"/>
+
+        </body>
+        </body>
+
+        </body>
+
+    </worldbody>
+
+    <actuator>
+    <position joint="hip1" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <!-- kp represents stiffness of torque change -->
+    <!-- ctrlrange is bound of motor -->
+    <!-- kp (Position Gain): Controls responsiveness. High kp makes the actuator stiff and fast but can cause instability.
+    kv (Velocity Gain/Damping): Controls damping. High kv reduces oscillations and smooths movement but can make the system sluggish. -->
+    <position joint="knee1" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+
+    <position joint="hip2" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position joint="knee2" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+
+    <position joint="hip3" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position joint="knee3" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+
+    <position joint="hip4" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position joint="knee4" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+</actuator>
+
+<sensor>
+
+    <!-- Joint position -->
+    <jointpos joint="hip1"/>
+    <jointpos joint="knee1"/>
+
+    <!-- Joint velocity -->
+    <jointvel joint="hip1"/>
+    <jointvel joint="knee1"/>
+
+    <!-- Foot contact -->
+    <touch site="foot1"/>
+
+</sensor>
+
+<sensor>
+
+    <!-- Joint position -->
+    <jointpos joint="hip2"/>
+    <jointpos joint="knee2"/>
+
+    <!-- Joint velocity -->
+    <jointvel joint="hip2"/>
+    <jointvel joint="knee2"/>
+
+    <!-- Foot contact -->
+    <touch site="foot2"/>
+
+</sensor>
+
+<sensor>
+
+    <!-- Joint position -->
+    <jointpos joint="hip3"/>
+    <jointpos joint="knee3"/>
+
+    <!-- Joint velocity -->
+    <jointvel joint="hip3"/>
+    <jointvel joint="knee3"/>
+
+    <!-- Foot contact -->
+    <touch site="foot3"/>
+
+</sensor>
+
+<sensor>
+
+    <!-- Joint position -->
+    <jointpos joint="hip4"/>
+    <jointpos joint="knee4"/>
+
+    <!-- Joint velocity -->
+    <jointvel joint="hip4"/>
+    <jointvel joint="knee4"/>
+
+    <!-- Foot contact -->
+    <touch site="foot4"/>
+
+</sensor>
+
+<!-- base_link IMU -->
+<sensor>
+    <gyro site="imu_site"/>
+    <accelerometer site="imu_site"/>
+</sensor>
+
+</mujoco>
