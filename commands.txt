@@ -1,3 +1,8 @@
 python -m mujoco.viewer
 conda activate py312
 conda deactivate
+
+
+python run_policy.py --model checkpoints/best/best_model --norm checkpoints/vec_normalize.pkl
+python view_policy.py --model checkpoints/best/best_model --norm checkpoints/vec_normalize.pkl
+

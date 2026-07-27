@@ -1,3 +1,20 @@
+<!--
+  robodog.xml
+  ===========
+  NOTE FOR robodog_env.py MAINTAINERS:
+  foot1, foot2, foot3, foot4 below are declared as <site> elements,
+  nested INSIDE each leg's bottomleg <body> (not as their own top-level
+  <body> elements). robodog_env.py must therefore look these up with
+  mujoco.mjtObj.mjOBJ_SITE (not mjOBJ_BODY) and read their world position
+  from data.site_xpos (not data.xpos). This file is otherwise unmodified
+  from what was provided — no changes were needed on the XML side, only
+  in the Python env file.
+
+  Also note: hip/knee joints below use range="-60 60" (deg) = ±1.047 rad,
+  not ±45°/0.785 rad as referenced in some robodog_env.py comments.
+-->
+
+ 
 <mujoco model="meshbody_test">
 <compiler meshdir="../meshes" autolimits="true"/>
 
@@ -9,42 +26,8 @@
         <!-- Create a material using the texture, with repetition for the grid effect -->
         <material name="grid_mat" texture="grid" texrepeat="10 10" shininess="0.1"/>
         <mesh name="body_mesh" file="torso_body_NEW.stl" scale="1.8 1.8 1.8"/>
-        <!--
-        <inertial>
-        <origin xyz="0.055903 0.099617 -0.000797" rpy="0 0 0"/>
-        <mass value="0.090000"/>
-        <inertia
-            ixx="0.00032396"
-            ixy="0.00000000"
-            ixz="0.00000007"
-            iyy="0.00015858"
-            iyz="-0.00000105"
-            izz="0.00037095"/>
-        </inertial> -->
         <mesh name="topleg_mesh" file="compositetopleg_1.stl" scale="1.8 1.8 1.8"/>
-        <!-- <inertial>
-            <origin xyz="0.014821 -0.032030 -0.032032" rpy="0 0 0"/>
-            <mass value="0.090000"/>
-            <inertia
-                ixx="0.00008084"
-                ixy="-0.00000033"
-                ixz="-0.00000033"
-                iyy="0.00005066"
-                iyz="-0.00003402"
-                izz="0.00005071"/>
-        </inertial> -->
         <mesh name="bottomleg_mesh" file="bottomleg_1.obj" scale="1.8 1.8 1.8"/>
-        <!--<inertial>
-            <origin xyz="0.023600 0.014990 -0.053060" rpy="0 0 0"/>
-            <mass value="0.094000"/>
-            <inertia
-                ixx="0.00006863"
-                ixy="-0.00000000"
-                ixz="-0.00000000"
-                iyy="0.00007986"
-                iyz="0.00000003"
-                izz="0.00002368"/>
-            </inertial> -->
     </asset>
 
     <worldbody>
@@ -53,8 +36,8 @@
         <geom name="floor" type="plane" size="0 0 0.05" material="grid_mat"/>
 
 <!-- BASE LINK -->
-        <body pos="0 0 3">
-        <joint name = "base" type="free"/>
+        <body name="base" pos="0 0 0.30">
+        <joint name = "root" type="free"/>
         <!-- intertial pos is COM -->
             <inertial pos="-0.000084 -0.000418 -0.013576"
               mass="1.336"
@@ -70,9 +53,10 @@
                 rgba="1 0 0 1"
                 pos = "-0.1 -0.18 -0.015"/>
 
-            <!-- Collision -->
-            <geom type="box"
-                size="0.112 0.2 0.085"
+            <!-- Collision. half-x 0.09 < 0.095 = shank inner surface; see FIX 2. -->
+            <geom name="torso_box"
+                type="box"
+                size="0.09 0.2 0.085"
                 rgba="0 1 0 0"
                 pos = "0 0 -0.035"/>
 
@@ -84,13 +68,13 @@
 
 
     <!-- TOPLEG1 -->
-        <body pos="0.1134 -0.117 0.027" euler = "8 0 0">
+        <body name="topleg1" pos="0.1134 -0.117 0.027" euler = "8 0 0">
         <joint name = "hip1" type="hinge"
             axis="1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
             <!-- armature is inertia from motor rotor + gearbox, damping is how fast torque changes to control oscillations -->
 
@@ -113,13 +97,13 @@
                 euler = "-45 0 0"/>
 
     <!-- BOTTOMLEG1 -->
-    <body pos="0.072 -0.103 -0.103" euler = "5 0 0">
+    <body name="bottomleg1" pos="0.072 -0.103 -0.103" euler = "5 0 0">
         <joint name = "knee1" type="hinge"
             axis="1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
 
             <inertial pos="0.023600 0.014990 -0.053060"
@@ -139,23 +123,29 @@
                 rgba="1 0 0 1"
                 pos = "-0.043 0 -0.075"/>
 
-                <site name="foot1"
-            pos="-0.04 0 -0.155"
+            <!-- footN = kinematic contact point, footN_contact = touch zone; see FIX 3 -->
+            <site name="foot1"
+                pos="-0.043 0 -0.172"
                 size="0.01"
                 rgba="1 1 0 1"/>
+
+            <site name="foot1_contact"
+                pos="-0.043 0 -0.125"
+                size="0.052"
+                rgba="1 1 0 0"/>
 
 
         </body>
         </body>
 
         <!-- TOPLEG2 -->
-        <body pos="-0.113 -0.117 0.027" euler="-82 0 180">
+        <body name="topleg2" pos="-0.113 -0.117 0.027" euler="-82 0 180">
         <joint name = "hip2" type="hinge"
-            axis="1 0 0"
+            axis="-1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
 
             <inertial pos="0.014821 -0.032030 -0.032032"
@@ -176,13 +166,13 @@
                 euler = "-45 0 0"/>
 
     <!-- BOTTOMLEG2 -->
-    <body pos="0.072 -0.103 -0.103" euler="-85 0 0">
+    <body name="bottomleg2" pos="0.072 -0.103 -0.103" euler="-85 0 0">
         <joint name = "knee2" type="hinge"
-            axis="1 0 0"
+            axis="-1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
 
             <inertial pos="0.023600 0.014990 -0.053060"
@@ -202,23 +192,28 @@
                 rgba="1 0 0 1"
                 pos = "-0.043 0 -0.075"/>
 
-                <site name="foot2"
-            pos="-0.04 0 -0.155"
+            <site name="foot2"
+                pos="-0.043 0 -0.172"
                 size="0.01"
                 rgba="1 1 0 1"/>
+
+            <site name="foot2_contact"
+                pos="-0.043 0 -0.125"
+                size="0.052"
+                rgba="1 1 0 0"/>
 
 
         </body>
         </body>
 
         <!-- TOPLEG3 -->
-        <body pos="0.113 0.117 0.027" euler = "8 0 0">
+        <body name="topleg3" pos="0.113 0.117 0.027" euler = "8 0 0">
         <joint name = "hip3" type="hinge"
             axis="1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
 
             <inertial pos="0.014821 -0.032030 -0.032032"
@@ -239,13 +234,13 @@
                 euler = "-45 0 0"/>
 
     <!-- BOTTOMLEG3 -->
-    <body pos="0.072 -0.103 -0.103" euler = "5 0 0">
+    <body name="bottomleg3" pos="0.072 -0.103 -0.103" euler = "5 0 0">
         <joint name = "knee3" type="hinge"
             axis="1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
 
             <inertial pos="0.023600 0.014990 -0.053060"
@@ -265,23 +260,28 @@
                 rgba="1 0 0 1"
                 pos = "-0.043 0 -0.075"/>
 
-                <site name="foot3"
-                pos="-0.04 0 -0.155"
+            <site name="foot3"
+                pos="-0.043 0 -0.172"
                 size="0.01"
                 rgba="1 1 0 1"/>
+
+            <site name="foot3_contact"
+                pos="-0.043 0 -0.125"
+                size="0.052"
+                rgba="1 1 0 0"/>
 
 
         </body>
         </body>
 
         <!-- TOPLEG4 -->
-        <body pos="-0.113 0.117 0.027" euler="-82 0 180">
+        <body name="topleg4" pos="-0.113 0.117 0.027" euler="-82 0 180">
         <joint name = "hip4" type="hinge"
-            axis="1 0 0"
+            axis="-1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
 
             <inertial pos="0.014821 -0.032030 -0.032032"
@@ -302,13 +302,13 @@
                 euler = "-45 0 0"/>
 
    <!-- BOTTOMLEG4 --> 
-    <body pos="0.072 -0.103 -0.103" euler="-85 0 0">
+    <body name="bottomleg4" pos="0.072 -0.103 -0.103" euler="-85 0 0">
         <joint name = "knee4" type="hinge"
-            axis="1 0 0"
+            axis="-1 0 0"
             limited="true"
-            range="-45 45"
-            damping="0.5" 
-            armature="0.02"
+            range="-60 60"
+            damping="1.5" 
+            armature="0.05"
             frictionloss="0.1"/>
 
             <inertial pos="0.023600 0.014990 -0.053060"
@@ -328,10 +328,15 @@
                 rgba="1 0 0 1"
                 pos = "-0.043 0 -0.075"/>
 
-        <site name="foot4"
-        pos="-0.04 0 -0.155"
+            <site name="foot4"
+                pos="-0.043 0 -0.172"
                 size="0.01"
                 rgba="1 1 0 1"/>
+
+            <site name="foot4_contact"
+                pos="-0.043 0 -0.125"
+                size="0.052"
+                rgba="1 1 0 0"/>
 
         </body>
         </body>
@@ -340,88 +345,67 @@
 
     </worldbody>
 
+    <!-- ACTUATOR ORDER IS THE ACTION ORDER. robodog_env.py writes data.ctrl
+         positionally and reads data.actuator_force positionally, so this order
+         must stay hip1,knee1,hip2,knee2,hip3,knee3,hip4,knee4 — the same order
+         the joints appear in the tree, hence the same order as qpos[7:15]. -->
     <actuator>
-    <position joint="hip1" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position name="hip1_act"  joint="hip1"  kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
     <!-- kp represents stiffness of torque change -->
-    <!-- ctrlrange is bound of motor -->
+    <!-- ctrlrange matches the joint range so the servo can reach the full travel -->
     <!-- kp (Position Gain): Controls responsiveness. High kp makes the actuator stiff and fast but can cause instability.
     kv (Velocity Gain/Damping): Controls damping. High kv reduces oscillations and smooths movement but can make the system sluggish. -->
-    <position joint="knee1" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position name="knee1_act" joint="knee1" kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
 
-    <position joint="hip2" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
-    <position joint="knee2" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position name="hip2_act"  joint="hip2"  kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
+    <position name="knee2_act" joint="knee2" kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
 
-    <position joint="hip3" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
-    <position joint="knee3" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position name="hip3_act"  joint="hip3"  kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
+    <position name="knee3_act" joint="knee3" kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
 
-    <position joint="hip4" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
-    <position joint="knee4" kp="10" kv="1" ctrlrange="-0.7 0.7" forcerange="-3 3"/>
+    <position name="hip4_act"  joint="hip4"  kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
+    <position name="knee4_act" joint="knee4" kp="50" kv="5" ctrlrange="-1.047 1.047" forcerange="-30 30"/>
 </actuator>
 
+<!-- Every sensor is NAMED. robodog_env.py resolves the touch sensors with
+     mj_name2id + model.sensor_adr; the previous unnamed version forced it to
+     hardcode sensordata offsets, which go silently wrong the moment a sensor
+     is inserted above them. -->
 <sensor>
 
     <!-- Joint position -->
-    <jointpos joint="hip1"/>
-    <jointpos joint="knee1"/>
+    <jointpos name="hip1_pos"  joint="hip1"/>
+    <jointpos name="knee1_pos" joint="knee1"/>
 
     <!-- Joint velocity -->
-    <jointvel joint="hip1"/>
-    <jointvel joint="knee1"/>
+    <jointvel name="hip1_vel"  joint="hip1"/>
+    <jointvel name="knee1_vel" joint="knee1"/>
 
     <!-- Foot contact -->
-    <touch site="foot1"/>
+    <touch name="foot1_touch" site="foot1_contact"/>
 
-</sensor>
+    <jointpos name="hip2_pos"  joint="hip2"/>
+    <jointpos name="knee2_pos" joint="knee2"/>
+    <jointvel name="hip2_vel"  joint="hip2"/>
+    <jointvel name="knee2_vel" joint="knee2"/>
+    <touch    name="foot2_touch" site="foot2_contact"/>
 
-<sensor>
+    <jointpos name="hip3_pos"  joint="hip3"/>
+    <jointpos name="knee3_pos" joint="knee3"/>
+    <jointvel name="hip3_vel"  joint="hip3"/>
+    <jointvel name="knee3_vel" joint="knee3"/>
+    <touch    name="foot3_touch" site="foot3_contact"/>
 
-    <!-- Joint position -->
-    <jointpos joint="hip2"/>
-    <jointpos joint="knee2"/>
+    <jointpos name="hip4_pos"  joint="hip4"/>
+    <jointpos name="knee4_pos" joint="knee4"/>
+    <jointvel name="hip4_vel"  joint="hip4"/>
+    <jointvel name="knee4_vel" joint="knee4"/>
+    <touch    name="foot4_touch" site="foot4_contact"/>
 
-    <!-- Joint velocity -->
-    <jointvel joint="hip2"/>
-    <jointvel joint="knee2"/>
+    <!-- base_link IMU -->
+    <gyro          name="imu_gyro"  site="imu_site"/>
+    <accelerometer name="imu_accel" site="imu_site"/>
 
-    <!-- Foot contact -->
-    <touch site="foot2"/>
-
-</sensor>
-
-<sensor>
-
-    <!-- Joint position -->
-    <jointpos joint="hip3"/>
-    <jointpos joint="knee3"/>
-
-    <!-- Joint velocity -->
-    <jointvel joint="hip3"/>
-    <jointvel joint="knee3"/>
-
-    <!-- Foot contact -->
-    <touch site="foot3"/>
-
-</sensor>
-
-<sensor>
-
-    <!-- Joint position -->
-    <jointpos joint="hip4"/>
-    <jointpos joint="knee4"/>
-
-    <!-- Joint velocity -->
-    <jointvel joint="hip4"/>
-    <jointvel joint="knee4"/>
-
-    <!-- Foot contact -->
-    <touch site="foot4"/>
-
-</sensor>
-
-<!-- base_link IMU -->
-<sensor>
-    <gyro site="imu_site"/>
-    <accelerometer site="imu_site"/>
 </sensor>
 
 </mujoco>

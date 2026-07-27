@@ -2,8 +2,7 @@
 view_policy.py
 ==============
 Opens a live, interactive MuJoCo viewer and runs your trained PPO policy in it,
-so you can actually SEE whether the robot walks. Based on the same
-mujoco.viewer.launch_passive pattern as your working sinusoidal test script.
+so you can actually SEE whether the robot walks.
 
 Run:
     python view_policy.py --model checkpoints/best/best_model --norm checkpoints/vec_normalize.pkl
@@ -35,7 +34,7 @@ from robodog_env import RobodogEnv
 
 # ── XML path ──
 # Same confirmed-working path used in robodog_train.py and run_policy.py.
-XML_PATH = r"C:\Users\ryans\OneDrive\Desktop\BIG PROJECTS\Robodog\mujoco_xml\robodog.xml"
+XML_PATH = r"C:\BIG PROJECTS\Robodog\mujoco_xml\robodog.xml"
 
 
 def main(model_path, norm_path, target_vx, xml_path, real_time):
@@ -50,7 +49,8 @@ def main(model_path, norm_path, target_vx, xml_path, real_time):
     # This matters: VecNormalize was fit on training data. Loading it here
     # ensures observations get normalized identically to training, otherwise
     # the policy receives out-of-distribution inputs and behaves unpredictably.
-    vec_env = DummyVecEnv([lambda: RobodogEnv(xml_path=xml_path, target_vx=target_vx)])
+    vec_env = DummyVecEnv([lambda: RobodogEnv(
+        xml_path=xml_path, fixed_command=(0.0, target_vx, 0.0))])
     vec_env = VecNormalize.load(norm_path, vec_env)
     vec_env.training = False
     vec_env.norm_reward = False
@@ -60,9 +60,6 @@ def main(model_path, norm_path, target_vx, xml_path, real_time):
     print(f"Loaded model from {model_path}")
 
     # ── Grab the underlying RobodogEnv instance + raw MuJoCo model/data ──
-    # We step through `vec_env` (so normalization + reward/termination logic
-    # matches training exactly), but we render using the raw mujoco model/data
-    # objects directly, same as your reference script's viewer.sync() pattern.
     raw_env = vec_env.venv.envs[0]   # the actual RobodogEnv instance
     mj_model = raw_env.model
     mj_data = raw_env.data
@@ -71,6 +68,10 @@ def main(model_path, norm_path, target_vx, xml_path, real_time):
     episode_reward = 0.0
     episode_steps = 0
     episode_num = 1
+    # Ground-truth position, not just world x: this robot's legs swing in
+    # body Y, not X (see the header in robodog_env.py), so tracking only
+    # qpos[0] would show ~0 net displacement even on a good gait.
+    start_xy = mj_data.qpos[0:2].copy()
 
     print(f"\nEpisode {episode_num} starting...")
     print("Opening viewer — close the window or press Esc to quit.\n")
@@ -86,21 +87,14 @@ def main(model_path, norm_path, target_vx, xml_path, real_time):
             action, _ = model.predict(obs, deterministic=True)
 
             # ── Step the SAME env the policy was trained/evaluated in ──
-            # This applies action scaling, PD control, reward, and termination
-            # exactly as training did — we are not reimplementing the physics
-            # loop by hand, just rendering the existing env's internal state.
             obs, reward, done, info = vec_env.step(action)
             episode_reward += reward[0]
             episode_steps += 1
 
             # ── Sync the viewer to the current physics state ──
-            # mj_data is the same object raw_env.step() just mutated, so this
-            # shows the actual post-step robot pose, not a stale copy.
             viewer.sync()
 
             # ── Optional: slow down to real time ──
-            # Without this, the sim runs as fast as your CPU allows (likely
-            # much faster than real life), which can look like a blur.
             if real_time:
                 elapsed = time.time() - step_start
                 sim_dt = mj_model.opt.timestep
@@ -109,13 +103,19 @@ def main(model_path, norm_path, target_vx, xml_path, real_time):
                     time.sleep(sleep_time)
 
             if done[0]:
+                # Ground-truth displacement: did it actually travel, or just
+                # accumulate reward while standing/trembling in place? Watch
+                # this alongside the reward number — they should move together.
+                net_displacement = float(np.linalg.norm(mj_data.qpos[0:2] - start_xy))
                 print(f"Episode {episode_num} ended: "
                       f"reward={episode_reward:.1f}, steps={episode_steps}, "
-                      f"final height={mj_data.qpos[2]:.3f}")
+                      f"final height={mj_data.qpos[2]:.3f}, "
+                      f"net_displacement={net_displacement:.3f}m")
                 obs = vec_env.reset()
                 episode_reward = 0.0
                 episode_steps = 0
                 episode_num += 1
+                start_xy = mj_data.qpos[0:2].copy()
                 print(f"\nEpisode {episode_num} starting...")
 
 
